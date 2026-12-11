@@ -46,9 +46,6 @@ public struct EngineOptions: Sendable {
     /// How many frequency classes (~1.2x each) the most common accent variant
     /// must lead by to count as unambiguous (10 ≈ 7x more common).
     public var accentDominance = 10
-    /// How many classes a sound-alike word must beat the best accent-only fix
-    /// by before we prefer it (κανο -> κάνω rather than κανό).
-    public var soundAlikePenalty = 20
     /// How many classes the best sound-alike must lead the runner-up by.
     public var soundAlikeDominance = 8
     /// How many classes a typo fix must lead the runner-up by.
@@ -82,23 +79,10 @@ public final class Engine: @unchecked Sendable {
         let soundForms = sound.map { render(typed, $0.bytes) }
         let alternatives = unique(accentForms + soundForms)
 
-        // 1. Sound-alike letters (ο/ω, ι/η/υ/ει/οι, ε/αι, λλ/λ).
-        if let s0 = sound.first, s0.frequency > 0,
-           bestAccent.map({ s0.frequency >= $0.frequency + options.soundAlikePenalty }) ?? true {
-            let s0Key = Greek.key(s0.bytes)
-            var runner = sound.first(where: { Greek.key($0.bytes) != s0Key })?.frequency ?? -99
-            if let b = bestAccent { runner = max(runner, b.frequency) }
-            if s0.frequency - runner >= options.soundAlikeDominance {
-                let replacement = render(typed, s0.bytes)
-                if options.fixSoundAlikes {
-                    return .correction(Correction(kind: .soundAlike, original: word, replacement: replacement,
-                                                  alternatives: unique([replacement] + alternatives)))
-                }
-                return .misspelled(suggestions: unique([replacement] + alternatives))
-            }
-        }
-
-        // 2. Same letters, accents differ.
+        // 1. Same letters, accents differ. The tonos always has priority: if the
+        //    letters as typed make a real word once accented, that word wins
+        //    over any word with different letters (διορθωσης -> διόρθωσης,
+        //    never διορθώσεις). Sound-alikes stay available as alternatives.
         if let best = bestAccent {
             let kind: Correction.Kind = Greek.accentCount(lower) == 0 ? .missingAccent : .wrongAccent
             let unambiguous = group.count == 1 || best.frequency - group[1].frequency >= options.accentDominance
@@ -108,6 +92,21 @@ public final class Engine: @unchecked Sendable {
                                               alternatives: alternatives))
             }
             return .misspelled(suggestions: alternatives)
+        }
+
+        // 2. No word has these letters: sound-alike letters
+        //    (ο/ω, ι/η/υ/ει/οι, ε/αι, λλ/λ).
+        if let s0 = sound.first, s0.frequency > 0 {
+            let s0Key = Greek.key(s0.bytes)
+            let runner = sound.first(where: { Greek.key($0.bytes) != s0Key })?.frequency ?? -99
+            if s0.frequency - runner >= options.soundAlikeDominance {
+                let replacement = render(typed, s0.bytes)
+                if options.fixSoundAlikes {
+                    return .correction(Correction(kind: .soundAlike, original: word, replacement: replacement,
+                                                  alternatives: unique([replacement] + alternatives)))
+                }
+                return .misspelled(suggestions: unique([replacement] + alternatives))
+            }
         }
 
         // 3. Anything else: typo candidates.

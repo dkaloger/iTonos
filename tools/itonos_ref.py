@@ -19,7 +19,6 @@ from build_dictionary import key_of, phonetic_key  # noqa: E402
 DEFAULT_DICT = os.path.join(os.path.dirname(__file__), "..", "Sources", "ITonosCore", "Resources", "el.itonos")
 
 ACCENT_DOMINANCE = 10     # classes (~7x) the top accent variant must lead by
-PHONETIC_PENALTY = 20     # classes (~50x) a sound-alike fix must beat an accent-only fix by
 PHONETIC_DOMINANCE = 8    # classes a sound-alike fix must lead the runner-up by
 
 
@@ -110,19 +109,17 @@ def decide(lex, word, fix_accents=True, fix_sound=True, pick_common=True):
     sound = dedupe(sorted([(w, f) for w, f in lex.sound_alikes(phonetic_key(k)) if key_of(w) != k], key=lambda x: -x[1]))
     best = group[0] if group else None
     alts = [match_case(word, w) for w, _ in group] + [match_case(word, w) for w, _ in sound]
-    if sound and sound[0][1] > 0 and (best is None or sound[0][1] >= best[1] + PHONETIC_PENALTY):
-        s0k = key_of(sound[0][0])
-        runner = next((f for w, f in sound if key_of(w) != s0k), -99)
-        if best is not None:
-            runner = max(runner, best[1])
-        if sound[0][1] - runner >= PHONETIC_DOMINANCE:
-            return ("soundAlike" if fix_sound else "misspelled"), match_case(word, sound[0][0]), alts
     if best is not None:
         kind = "wrongAccent" if has_accent(lower) else "missingAccent"
         unamb = len(group) == 1 or best[1] - group[1][1] >= ACCENT_DOMINANCE
         if fix_accents and (unamb or (kind == "missingAccent" and pick_common)):
             return kind, match_case(word, best[0]), alts
         return "misspelled", None, alts
+    if sound and sound[0][1] > 0:  # only reached when no accent variant exists
+        s0k = key_of(sound[0][0])
+        runner = next((f for w, f in sound if key_of(w) != s0k), -99)
+        if sound[0][1] - runner >= PHONETIC_DOMINANCE:
+            return ("soundAlike" if fix_sound else "misspelled"), match_case(word, sound[0][0]), alts
     return "misspelled", None, alts
 
 

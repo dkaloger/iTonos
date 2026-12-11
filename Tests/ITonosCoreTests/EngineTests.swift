@@ -70,7 +70,6 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(fix("σιμερα"), "σήμερα")        // ι / η
         XCTAssertEqual(fix("παρακαλο"), "παρακαλώ")    // ο / ω
         XCTAssertEqual(fix("θελο"), "θέλω")
-        XCTAssertEqual(fix("κανο"), "κάνω")
         XCTAssertEqual(fix("σκεφτομε"), "σκέφτομαι")   // ε / αι
         XCTAssertEqual(fix("δουλια"), "δουλειά")       // ι / ει
         XCTAssertEqual(fix("μαθιτης"), "μαθητής")
@@ -79,6 +78,19 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(fix("ορεα"), "ωραία")
         XCTAssertEqual(fix("Ελαδα"), "Ελλάδα")         // double consonant
         XCTAssertEqual(kind("σιμερα"), .soundAlike)
+    }
+
+    func testTonosHasPriorityOverSoundAlikes() {
+        // Same letters + tonos is a real word, so letters are never swapped.
+        XCTAssertEqual(fix("διορθωσης"), "διόρθωσης")
+        XCTAssertEqual(kind("διορθωσης"), .missingAccent)
+        XCTAssertEqual(fix("κανο"), "κανό")
+        XCTAssertEqual(fix("καλει"), "καλεί")
+        // ...but the sound-alikes are still offered as alternatives (⌃⌥A).
+        guard case .correction(let c) = engine.check("διορθωσης") else { return XCTFail() }
+        XCTAssertTrue(c.alternatives.contains("διορθώσεις"), "\(c.alternatives)")
+        guard case .correction(let k) = engine.check("κανο") else { return XCTFail() }
+        XCTAssertTrue(k.alternatives.contains("κάνω"), "\(k.alternatives)")
     }
 
     func testSoundAlikeCanBeDisabled() {

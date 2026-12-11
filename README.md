@@ -13,6 +13,7 @@ press space or punctuation:
 | `προιον` | **προϊόν** | missing dialytika |
 | `ποιό`, `γιά` | **ποιο**, **για** | tonos that shouldn't be there |
 | `σιμερα` | **σήμερα** | ι ↔ η |
+| `διορθωσης` | **διόρθωσης** (not διορθώσεις) | tonos always wins over letter swaps |
 | `παρακαλο`, `θελο` | **παρακαλώ**, **θέλω** | ο ↔ ω |
 | `δουλια`, `ηχα` | **δουλειά**, **είχα** | ι ↔ ει, η ↔ ει |
 | `σκεφτομε` | **σκέφτομαι** | ε ↔ αι |
@@ -28,8 +29,11 @@ text and words glued to digits are left alone.
 
 - **Auto-accent:** adds a missing tonos/dialytika and fixes one that's misplaced.
 - **Sound-alike letters:** fixes ο/ω, ι/η/υ/ει/οι/υι, ε/αι and double
-  consonants. It only does this when one word is clearly the most likely, so
-  `καλει` becomes **καλεί**, not καλή.
+  consonants, but only when the letters you typed can't become a real word
+  just by adding a tonos. **The tonos always has priority:** `διορθωσης` →
+  **διόρθωσης** (not διορθώσεις), `καλει` → **καλεί** (not καλή). The
+  letter-swapped words stay one **⌃⌥A** away. Even then, a swap only happens
+  when one word is clearly the most likely.
 - **Ambiguous words** (`αλλα` → αλλά/άλλα, `ποτε` → ποτέ/πότε): uses the more
   common form and shows the other one. Press **⌃⌥A** to switch.
 - **Undo:** press **Delete** right after an automatic correction to get back
@@ -105,9 +109,10 @@ keystrokes ──► CGEventTap ──► current word buffer ──► Engine �
      collapsed, so words that *sound* the same sit side by side.
 - **Decision rules** (see `Sources/ITonosCore/Engine.swift`):
   - If the word exists exactly, it's correct.
-  - If only the accents differ, take the most common accentuation.
-  - If a word that sounds the same is much more common (≥ ~50× over an
-    accent-only fix, and ≥ ~5× over any other sound-alike), use it.
+  - If only the accents differ, take the most common accentuation. This
+    always wins over changing letters.
+  - Only if no word has these letters: if one word that sounds the same is
+    clearly the most common (≥ ~5× over any other sound-alike), use it.
   - Otherwise, offer edit-distance suggestions.
 
   On real subtitle text, unaccented words get the right accent about 97% of
