@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         dictionary = UserDictionary(lexicon: engine.lexicon)
 
         monitor = TypingMonitor(engine: engine, settings: settings, dictionary: dictionary)
-        monitor.showBubble = { [weak self] content in self?.bubble.show(content) }
+        monitor.showBubble = { [weak self] content in self?.popup(content) }
         monitor.hideBubble = { [weak self] in self?.bubble.hide() }
         monitor.isOwnUI = { [weak self] point in self?.bubble.contains(cgPoint: point) ?? false }
         monitor.onHotkey = { [weak self] hotkey in self?.handle(hotkey) }
@@ -41,6 +41,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         startMonitoring(prompt: true)
+    }
+
+    /// Shows the bubble only if popups are turned on.
+    private func popup(_ content: BubbleContent, beepIfHidden: Bool = false) {
+        if settings.showPopups {
+            bubble.show(content)
+        } else if beepIfHidden {
+            NSSound.beep()
+        }
     }
 
     // MARK: - Permission & tap
@@ -80,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item("Αυτόματοι τόνοι", #selector(toggleAccent), state: settings.autoAccent))
         menu.addItem(item("Ομόηχα γράμματα (ο/ω, ι/η/υ/ει/οι, ε/αι)", #selector(toggleSound), state: settings.autoSoundAlike))
         menu.addItem(item("Διόρθωση ορθογραφικών λαθών", #selector(toggleTypos), state: settings.autoTypos))
-        menu.addItem(item("Προτάσεις για άγνωστες λέξεις", #selector(toggleSuggestions), state: settings.showSuggestions))
+        menu.addItem(item("Αναδυόμενο παράθυρο (popup)", #selector(togglePopups), state: settings.showPopups))
         menu.addItem(.separator())
         menu.addItem(item("Διόρθωση επιλογής  (⌃⌥T)", #selector(fixSelection)))
         menu.addItem(item("Έλεγχος επιλογής…  (⌃⌥C)", #selector(checkSelection)))
@@ -110,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func toggleAccent() { settings.autoAccent.toggle() }
     @objc private func toggleSound() { settings.autoSoundAlike.toggle() }
     @objc private func toggleTypos() { settings.autoTypos.toggle() }
-    @objc private func toggleSuggestions() { settings.showSuggestions.toggle() }
+    @objc private func togglePopups() { settings.showPopups.toggle(); if !settings.showPopups { bubble.hide() } }
     @objc private func fixSelection() { handle(.fixSelection) }
     @objc private func checkSelection() { handle(.checkSelection) }
     @objc private func quit() { NSApp.terminate(nil) }
@@ -142,20 +151,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             SelectionService.grab { [weak self] text in
                 guard let self else { return }
                 guard let text else {
-                    self.bubble.show(BubbleContent(style: .info, title: "Επιλέξτε πρώτα κείμενο"))
+                    self.popup(BubbleContent(style: .info, title: "Επιλέξτε πρώτα κείμενο"), beepIfHidden: true)
                     return
                 }
                 let result = self.engine.correct(text, options: self.settings.batchOptions)
                 let unknown = self.engine.issues(in: result.text, options: self.settings.batchOptions).count
                 if result.changes.isEmpty {
                     let title = unknown == 0 ? "✓ Καμία αλλαγή" : "Καμία αυτόματη αλλαγή · \(unknown) άγνωστες λέξεις (⌃⌥C)"
-                    self.bubble.show(BubbleContent(style: unknown == 0 ? .info : .misspelled, title: title))
+                    self.popup(BubbleContent(style: unknown == 0 ? .info : .misspelled, title: title))
                     return
                 }
                 SelectionService.paste(result.text)
                 var title = "Διορθώθηκαν \(result.changes.count) λέξεις"
                 if unknown > 0 { title += " · \(unknown) άγνωστες (⌃⌥C)" }
-                self.bubble.show(BubbleContent(style: .corrected, title: title))
+                self.popup(BubbleContent(style: .corrected, title: title))
             }
         case .checkSelection:
             let app = NSWorkspace.shared.frontmostApplication

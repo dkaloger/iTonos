@@ -252,7 +252,7 @@ final class TypingMonitor {
             recent = RecentWord(original: typed, current: c.replacement, boundary: undoableBoundary,
                                 options: options, index: options.firstIndex(of: c.replacement) ?? -1,
                                 wasCorrected: true)
-            if settings.showCorrections || options.count > 2 {
+            if settings.showCorrections {
                 showBubble(BubbleContent(style: .corrected, title: "\(typed) → \(c.replacement)",
                                          options: options, current: recent?.index))
             }

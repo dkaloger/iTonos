@@ -20,8 +20,8 @@ press space or punctuation:
 | `Ελαδα` | **Ελλάδα** | λ ↔ λλ |
 | `ευχαρστώ` | *(suggests)* ευχαριστώ | ordinary typo |
 
-Words it doesn't know get a small bubble with suggestions, and nothing is
-changed. Correct words, ALL-CAPS words (Greek capitals take no accent), Latin
+Words it doesn't know are left unchanged; an optional popup (off by default)
+can show suggestions for them. Correct words, ALL-CAPS words (Greek capitals take no accent), Latin
 text and words glued to digits are left alone.
 
 ## Features
@@ -34,7 +34,9 @@ text and words glued to digits are left alone.
   common form and shows the other one. Press **⌃⌥A** to switch.
 - **Undo:** press **Delete** right after an automatic correction to get back
   exactly what you typed.
-- **Suggestions bubble** for unknown words. Pick one with **⌃⌥1…5** or a click.
+- **Suggestions popup** for unknown words (**off by default**; turn it on
+  from the menu or Settings). Even with the popup off, **⌃⌥1…5** picks
+  suggestion 1–5 for the last word.
 - **Fix selection (⌃⌥T):** select any text in any app and every word gets
   accented and corrected at once. Handy for text you typed without accents or
   pasted from somewhere.

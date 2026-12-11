@@ -19,8 +19,12 @@ struct SettingsView: View {
                     Toggle("Όταν υπάρχουν δύο σωστοί τονισμοί (αλλά/άλλα), επιλογή του πιο συχνού", isOn: $settings.pickMostCommon)
                 }
                 Section("Εμφάνιση") {
-                    Toggle("Προτάσεις για άγνωστες λέξεις", isOn: $settings.showSuggestions)
-                    Toggle("Ειδοποίηση όταν διορθώνεται μια λέξη", isOn: $settings.showCorrections)
+                    Toggle("Αναδυόμενο παράθυρο (popup) δίπλα στον κέρσορα", isOn: $settings.showPopups)
+                    Group {
+                        Toggle("…με προτάσεις για άγνωστες λέξεις", isOn: $settings.showSuggestions)
+                        Toggle("…όταν διορθώνεται μια λέξη", isOn: $settings.showCorrections)
+                    }
+                    .disabled(!settings.showPopups)
                     Toggle("Το Delete αμέσως μετά από διόρθωση την αναιρεί", isOn: $settings.revertOnBackspace)
                     Toggle("Ήχος για άγνωστες λέξεις", isOn: $settings.soundOnError)
                 }
@@ -74,7 +78,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Συντομεύσεις").font(.headline)
                     shortcut("⌃⌥A", "Εναλλαγή μεταξύ των εναλλακτικών για την τελευταία λέξη (π.χ. αλλά ↔ άλλα)")
-                    shortcut("⌃⌥1 … ⌃⌥5", "Επιλογή πρότασης από το συννεφάκι")
+                    shortcut("⌃⌥1 … ⌃⌥5", "Επιλογή πρότασης (1 = η καλύτερη), και χωρίς popup")
                     shortcut("Delete", "Αμέσως μετά από αυτόματη διόρθωση: επαναφορά της λέξης όπως γράφτηκε")
                     shortcut("⌃⌥D", "Προσθήκη της τελευταίας λέξης στο λεξικό")
                     shortcut("⌃⌥T", "Τονισμός / διόρθωση του επιλεγμένου κειμένου, σε οποιαδήποτε εφαρμογή")

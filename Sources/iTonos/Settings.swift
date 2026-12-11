@@ -16,6 +16,8 @@ final class Settings: ObservableObject {
     @Published var autoTypos: Bool { didSet { d.set(autoTypos, forKey: "autoTypos") } }
     /// For words with several valid accents (αλλά/άλλα) use the most common.
     @Published var pickMostCommon: Bool { didSet { d.set(pickMostCommon, forKey: "pickMostCommon") } }
+    /// Master switch for the popup bubble near the caret (off by default).
+    @Published var showPopups: Bool { didSet { d.set(showPopups, forKey: "showPopups") } }
     /// Show the suggestion bubble for unknown words.
     @Published var showSuggestions: Bool { didSet { d.set(showSuggestions, forKey: "showSuggestions") } }
     /// Show a small bubble when a word was corrected automatically.
@@ -34,6 +36,7 @@ final class Settings: ObservableObject {
             "autoSoundAlike": true,
             "autoTypos": false,
             "pickMostCommon": true,
+            "showPopups": false,
             "showSuggestions": true,
             "showCorrections": true,
             "revertOnBackspace": true,
@@ -48,6 +51,7 @@ final class Settings: ObservableObject {
         autoSoundAlike = d.bool(forKey: "autoSoundAlike")
         autoTypos = d.bool(forKey: "autoTypos")
         pickMostCommon = d.bool(forKey: "pickMostCommon")
+        showPopups = d.bool(forKey: "showPopups")
         showSuggestions = d.bool(forKey: "showSuggestions")
         showCorrections = d.bool(forKey: "showCorrections")
         revertOnBackspace = d.bool(forKey: "revertOnBackspace")
