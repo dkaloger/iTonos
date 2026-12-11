@@ -93,7 +93,7 @@ private struct BubbleView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                Text("⌃⌥1–5 επιλογή · ⌃⌥Space εναλλαγή · ⌃⌥D προσθήκη στο λεξικό")
+                Text("⌃⌥1–5 επιλογή · ⌃⌥A εναλλαγή · ⌃⌥D προσθήκη στο λεξικό")
                     .font(.system(size: 9)).foregroundColor(.secondary)
             }
         }

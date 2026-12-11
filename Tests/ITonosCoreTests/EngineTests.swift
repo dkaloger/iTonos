@@ -161,6 +161,12 @@ final class GreekTests: XCTestCase {
         XCTAssertEqual(WordBuffer.deadAccent(for: "¨"), .dialytika)
     }
 
+    func testLetterHelpers() {
+        XCTAssertTrue(Greek.sameLetters("καλημέρα", "ΚΑΛΗΜΕΡΑ"))
+        XCTAssertTrue(Greek.lettersStart("καλημερα", with: "καλημέ"))
+        XCTAssertFalse(Greek.lettersStart("καλημερα", with: "καλος"))
+    }
+
     func testTokenizer() {
         let t = Tokenizer.greekWords(in: "Γεια σου, abcδεf κόσμε!")
         XCTAssertEqual(t.map(\.word), ["Γεια", "σου", "κόσμε"])

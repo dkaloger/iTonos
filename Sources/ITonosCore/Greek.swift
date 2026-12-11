@@ -169,6 +169,12 @@ public enum Greek {
         return key(x) == key(y)
     }
 
+    /// True if `word` starts with the letters of `prefix`, ignoring accents and case.
+    public static func lettersStart(_ word: String, with prefix: String) -> Bool {
+        guard let w = encode(word), let p = encode(prefix), p.count <= w.count else { return false }
+        return key(w).starts(with: key(p))
+    }
+
     /// True if the string consists only of Greek letters.
     public static func isGreekWord(_ s: String) -> Bool { encode(s) != nil }
 

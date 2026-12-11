@@ -4,7 +4,7 @@ import ITonosCore
 
 /// Global hotkeys (all ⌃⌥ + key).
 enum Hotkey: Equatable {
-    case cycle            // ⌃⌥Space: next alternative for the last word
+    case cycle            // ⌃⌥A: next alternative for the last word
     case choose(Int)      // ⌃⌥1…5: pick a suggestion for the last word
     case addToDictionary  // ⌃⌥D: learn the last word (and undo its correction)
     case fixSelection     // ⌃⌥T: accent / correct the selected text
@@ -12,7 +12,7 @@ enum Hotkey: Equatable {
 
     static func from(keyCode: Int) -> Hotkey? {
         switch keyCode {
-        case kVK_Space: return .cycle
+        case kVK_ANSI_A: return .cycle
         case kVK_ANSI_1: return .choose(0)
         case kVK_ANSI_2: return .choose(1)
         case kVK_ANSI_3: return .choose(2)
@@ -226,11 +226,17 @@ final class TypingMonitor {
         }
 
         // Make sure the screen agrees with our keystroke buffer.
-        if let onScreen = TextAccess.wordBeforeCaret(), !onScreen.isEmpty {
-            guard Greek.sameLetters(onScreen, typed) else { hideBubble(); return false }
-            if onScreen.precomposedStringWithCanonicalMapping != typed {
-                typed = onScreen.precomposedStringWithCanonicalMapping
-                verdict = engine.check(typed, options: settings.typingOptions)
+        // (The app may lag behind fast typing, so a prefix of the word is fine.)
+        if let raw = TextAccess.wordBeforeCaret(), !raw.isEmpty {
+            let onScreen = raw.precomposedStringWithCanonicalMapping
+            if Greek.sameLetters(onScreen, typed) {
+                if onScreen != typed {
+                    typed = onScreen   // e.g. accents typed with a dead key we did not see
+                    verdict = engine.check(typed, options: settings.typingOptions)
+                }
+            } else if !Greek.lettersStart(typed, with: onScreen) {
+                hideBubble()
+                return false
             }
         }
         if TextAccess.isSecureField() { return false }
